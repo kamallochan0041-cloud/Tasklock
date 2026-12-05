@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskLock</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.75" opacity="0.35" />
+            <path d="M14 5a9 9 0 1 1-7.8 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="3" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <h1>TaskLock</h1>
+            <span class="subtitle"></span>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="themeToggle" class="theme-btn" aria-label="Switch color theme"
+        title="Switch color theme">
+        <span id="themeIcon" aria-hidden="true">◐</span>
+        <span id="themeLabel">Auto</span>
+      </button>
+    </header>
+
+    <div class="columns">
+      <section class="panel timer" aria-labelledby="phaseLabel">
+        <div class="modes" role="group" aria-label="Timer mode">
+          <button type="button" data-mode="focus">Focus</button>
+          <button type="button" data-mode="short">Short break</button>
+          <button type="button" data-mode="long">Long break</button>
+        </div>
+        <p id="phaseLabel" class="muted phase-label"></p>
+        <div class="clock-stage">
+          <div id="clock" class="clock" role="timer">25:00</div>
+          <div class="track" aria-hidden="true">
+            <div id="progress"></div>
+          </div>
+        </div>
+        <label class="field" for="task">
+          <span class="field-label">Working on</span>
+          <input id="task" type="text" maxlength="60" placeholder="e.g. Deep work, reading, API routes">
+        </label>
+        <div class="controls">
+          <button type="button" id="startBtn" class="primary">Start Timer</button>
+          <button type="button" id="stopBtn" class="stop-btn">Stop Timer</button>
+        </div>
+        <form id="quickSet" class="quick-set">
+          <label class="field" for="customMinutes">
+            <span class="field-label">Set timer (min)</span>
+            <div class="set-row">
+              <input id="customMinutes" type="number" min="1" max="180" value="25" required>
+              <button type="submit" id="setTimerBtn">Set Timer</button>
+            </div>
+          </label>
+        </form>
+        <div class="sub-controls">
+          <button type="button" id="finish">Finish early</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+        <p id="message" class="muted status-msg" role="status"></p>
+
+        <details>
+          <summary>Timer &amp; rhythm settings</summary>
+          <form id="settings">
+            <label for="focus">Focus (min)<input id="focus" type="number" min="1" max="180" required></label>
+            <label for="short">Short break (min)<input id="short" type="number" min="1" max="60" required></label>
+            <label for="long">Long break (min)<input id="long" type="number" min="1" max="90" required></label>
+            <label for="every">Long break every<input id="every" type="number" min="1" max="12" required></label>
+            <label for="goal">Daily goal (min)<input id="goal" type="number" min="1" max="960" required></label>
+            <label class="check" for="auto"><input id="auto" type="checkbox">Start next timer automatically</label>
+            <label class="check" for="sound"><input id="sound" type="checkbox">Chime when time is up</label>
+            <button type="submit" id="save" disabled>Save settings</button>
+          </form>
+        </details>
+      </section>
+
+      <div class="stats">
+        <div id="exampleBar" class="notice" hidden>
+          <span id="exampleText"></span>
+          <button type="button" id="example"></button>
+        </div>
+
+        <section class="summary" aria-label="Selected day summary">
+          <div class="metric-card">
+            <span>Focus time</span>
+            <strong id="sumMinutes">0m</strong>
+          </div>
+          <div class="metric-card">
+            <span>Sessions</span>
+            <strong id="sumCount">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>Daily goal</span>
+            <strong id="sumGoal">0%</strong>
+            <div class="mini-track" aria-hidden="true">
+              <div id="goalBar"></div>
+            </div>
+          </div>
+          <div class="metric-card">
+            <span>Streak</span>
+            <strong id="sumStreak">0 days</strong>
+          </div>
+        </section>
+
+        <section class="panel graph-panel">
+          <div class="row">
+            <div>
+              <h2>Last 7 days</h2>
+              <span class="muted">Select a column to inspect that day</span>
+            </div>
+            <div class="graph-meta">
+              <span id="weekTotal" class="pill">0m total</span>
+            </div>
+          </div>
+          <div id="week" class="week"></div>
+        </section>
+
+        <section class="panel graph-panel">
+          <div class="row">
+            <div>
+              <h2 id="dayTitle">Today by hour</h2>
+              <span id="hourPeak" class="muted">Minutes focused per hour</span>
+            </div>
+            <div class="chart-switch" role="group" aria-label="Hourly graph style">
+              <button type="button" data-chart="columns" aria-pressed="true">Columns</button>
+              <button type="button" data-chart="curve" aria-pressed="false">Wave</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="hours" height="200" role="img"></canvas>
+            <div id="hourTooltip" class="chart-tooltip" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="row">
+            <h2>Session log</h2>
+            <button type="button" id="export">Export CSV</button>
+          </div>
+          <ul id="log"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+
+</html>
